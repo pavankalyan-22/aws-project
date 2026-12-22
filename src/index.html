@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>Northstar | Container deployment</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">✦</span><span>Northstar</span></div>
+      <span class="top-tag">AWS EC2 · Docker · Nginx</span>
+    </header>
+    <section class="hero">
+      <div class="eyebrow"><span class="live-dot"></span> DEPLOYMENT SHOWCASE</div>
+      <h1>Built once.<br><em>Ready to scale.</em></h1>
+      <p>A compact web application served from a multi-stage Docker image, deployed across private Ubuntu instances behind an AWS Application Load Balancer.</p>
+      <div class="hero-actions">
+        <a class="primary" href="#architecture">Explore architecture <span aria-hidden="true">↗</span></a>
+        <span class="version">Release <strong>__BUILD_VERSION__</strong></span>
+      </div>
+    </section>
+    <section class="metrics" aria-label="Deployment features">
+      <article><strong>02</strong><span>Availability zones</span></article>
+      <article><strong>01</strong><span>Public entry point</span></article>
+      <article><strong>00</strong><span>Public backend IPs</span></article>
+      <article><strong id="health-value">…</strong><span>Container health</span></article>
+    </section>
+    <section class="section" id="architecture">
+      <div class="section-heading"><div><span class="kicker">THE REQUEST PATH</span><h2>Simple on the surface.<br>Considered underneath.</h2></div><p>Every request enters through the load balancer. Security groups permit the instances to receive application traffic only from that entry point.</p></div>
+      <div class="diagram" role="img" aria-label="Browser to Application Load Balancer to two private EC2 instances in separate availability zones">
+        <div class="node client"><small>01 · PUBLIC</small><b>Browser</b><span>HTTPS request</span></div>
+        <div class="connector"><i></i></div>
+        <div class="node alb"><small>02 · PUBLIC SUBNETS</small><b>Application Load Balancer</b><span>Routing + health checks</span></div>
+        <div class="connector"><i></i></div>
+        <div class="targets"><div class="node server"><small>03 · PRIVATE · ZONE A</small><b>Ubuntu EC2</b><span>Docker → Nginx</span></div><div class="node server"><small>04 · PRIVATE · ZONE B</small><b>Ubuntu EC2</b><span>Docker → Nginx</span></div></div>
+      </div>
+    </section>
+    <section class="principles">
+      <article><span class="icon">◇</span><h3>Reproducible</h3><p>Infrastructure is defined in Terraform and releases are identified by immutable image tags.</p></article>
+      <article><span class="icon">◎</span><h3>Self-healing</h3><p>Load balancer checks and an Auto Scaling group replace unhealthy instances.</p></article>
+      <article><span class="icon">↶</span><h3>Recoverable</h3><p>Documented release and rollback steps let a previous image return safely.</p></article>
+    </section>
+    <footer><span>Northstar / Cloud deployment study</span><span>Built for a hands-on portfolio project</span></footer>
+  </main>
+  <script src="/app.js" defer></script>
+</body>
+</html>

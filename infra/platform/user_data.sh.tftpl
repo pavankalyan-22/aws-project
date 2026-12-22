@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -euxo pipefail
+export DEBIAN_FRONTEND=noninteractive
+
+apt-get update
+apt-get install -y docker.io curl unzip
+systemctl enable --now docker
+
+curl --fail --location --retry 3 --silent --show-error \
+  https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip -o /tmp/awscliv2.zip
+unzip -q /tmp/awscliv2.zip -d /tmp
+/tmp/aws/install
+rm -rf /tmp/aws /tmp/awscliv2.zip
+
+cat >/usr/local/bin/start-northstar <<'APP_SCRIPT'
+#!/usr/bin/env bash
+set -euo pipefail
+IMAGE_URI=$(/usr/local/bin/aws ssm get-parameter --name '${parameter_name}' --region '${region}' --query Parameter.Value --output text)
+REGISTRY=$(echo "$IMAGE_URI" | cut -d/ -f1)
+/usr/local/bin/aws ecr get-login-password --region '${region}' | /usr/bin/docker login --username AWS --password-stdin "$REGISTRY"
+/usr/bin/docker pull "$IMAGE_URI"
+/usr/bin/docker rm -f northstar-web 2>/dev/null || true
+exec /usr/bin/docker run --rm --name northstar-web --security-opt=no-new-privileges --cap-drop=ALL -p 8080:8080 "$IMAGE_URI"
+APP_SCRIPT
+chmod 755 /usr/local/bin/start-northstar
+
+cat >/etc/systemd/system/northstar-web.service <<'SERVICE'
+[Unit]
+Description=Northstar Nginx container
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/start-northstar
+ExecStop=/usr/bin/docker stop northstar-web
+Restart=always
+RestartSec=15
+TimeoutStartSec=0
+
+[Install]
+WantedBy=multi-user.target
+SERVICE
+
+systemctl daemon-reload
+systemctl enable --now northstar-web.service

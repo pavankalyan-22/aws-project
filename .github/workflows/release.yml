@@ -1,0 +1,82 @@
+name: Test, publish, and release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Dockerfile'
+      - 'nginx.conf'
+      - 'package.json'
+      - 'scripts/build.mjs'
+      - 'scripts/deploy.sh'
+      - 'src/**'
+      - 'tests/**'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+    inputs:
+      existing_image_tag:
+        description: 'Optional existing ECR tag to deploy for rollback; leave empty to build this commit'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      AWS_REGION: us-east-1
+      ECR_REPOSITORY: northstar-ec2
+      ASG_NAME: northstar-ec2-asg
+      IMAGE_PARAMETER: /northstar-ec2/image-uri
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test site build
+        run: |
+          npm test
+          npm run build
+      - name: Configure AWS temporary credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::512006802903:role/northstar-ec2-github-deploy
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Resolve image tag
+        id: release
+        shell: bash
+        env:
+          SELECTED_TAG: ${{ inputs.existing_image_tag }}
+        run: |
+          ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+          TAG="$SELECTED_TAG"
+          if [[ -z "$TAG" ]]; then TAG="$GITHUB_SHA"; fi
+          if [[ ! "$TAG" =~ ^[A-Za-z0-9_.-]+$ ]]; then
+            echo "Invalid ECR image tag" >&2
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "uri=$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY:$TAG" >> "$GITHUB_OUTPUT"
+      - name: Build and push a new image
+        if: ${{ inputs.existing_image_tag == '' }}
+        shell: bash
+        env:
+          IMAGE_URI: ${{ steps.release.outputs.uri }}
+        run: |
+          aws ecr get-login-password --region "$AWS_REGION" | \
+            docker login --username AWS --password-stdin "$(aws sts get-caller-identity --query Account --output text).dkr.ecr.$AWS_REGION.amazonaws.com"
+          docker build --build-arg "APP_VERSION=${GITHUB_SHA:0:12}" -t "$IMAGE_URI" .
+          if aws ecr describe-images --repository-name "$ECR_REPOSITORY" --image-ids "imageTag=$GITHUB_SHA" >/dev/null 2>&1; then
+            echo "Immutable image already exists; reusing it."
+          else
+            docker push "$IMAGE_URI"
+          fi
+      - name: Roll instances to selected image
+        shell: bash
+        env:
+          IMAGE_URI: ${{ steps.release.outputs.uri }}
+        run: bash scripts/deploy.sh "$IMAGE_URI" "$ASG_NAME" "$IMAGE_PARAMETER"
