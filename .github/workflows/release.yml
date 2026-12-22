@@ -46,6 +46,7 @@ jobs:
         with:
           role-to-assume: arn:aws:iam::512006802903:role/northstar-ec2-github-deploy
           aws-region: ${{ env.AWS_REGION }}
+          role-session-name: github-${{ github.run_id }}
       - name: Resolve image tag
         id: release
         shell: bash
