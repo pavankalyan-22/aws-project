@@ -43,6 +43,7 @@ data "aws_iam_policy_document" "github" {
     sid = "PushReleaseImage"
     actions = [
       "ecr:BatchCheckLayerAvailability",
+      "ecr:BatchGetImage",
       "ecr:CompleteLayerUpload",
       "ecr:DescribeImages",
       "ecr:InitiateLayerUpload",

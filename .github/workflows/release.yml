@@ -70,7 +70,7 @@ jobs:
         run: |
           aws ecr get-login-password --region "$AWS_REGION" | \
             docker login --username AWS --password-stdin "$(aws sts get-caller-identity --query Account --output text).dkr.ecr.$AWS_REGION.amazonaws.com"
-          docker build --build-arg "APP_VERSION=${GITHUB_SHA:0:12}" -t "$IMAGE_URI" .
+          docker build --platform linux/amd64 --build-arg "APP_VERSION=${GITHUB_SHA:0:12}" -t "$IMAGE_URI" .
           if aws ecr describe-images --repository-name "$ECR_REPOSITORY" --image-ids "imageTag=$GITHUB_SHA" >/dev/null 2>&1; then
             echo "Immutable image already exists; reusing it."
           else

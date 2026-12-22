@@ -130,7 +130,7 @@ resource "aws_autoscaling_group" "app" {
   vpc_zone_identifier       = aws_subnet.private[*].id
   target_group_arns         = [aws_lb_target_group.app.arn]
   health_check_type         = "ELB"
-  health_check_grace_period = 900
+  health_check_grace_period = 240
   default_instance_warmup   = 180
   min_elb_capacity          = 2
   wait_for_capacity_timeout = "25m"
