@@ -85,7 +85,7 @@ Both targets should be `healthy`. Use `aws ec2 describe-instances` to verify tha
 
 Push this repository to `pavankalyan-22/aws-project` on `main` while the infrastructure is up. A push that changes app or workflow files runs tests, builds a SHA-tagged image, pushes it to ECR, updates the Systems Manager image parameter, and starts a rolling instance refresh. The workflow assumes `arn:aws:iam::512006802903:role/northstar-ec2-github-deploy`. If you reuse this code in another AWS account, change that ARN and `github_repository` before deploying.
 
-The workflow's **Run workflow** button accepts an existing image tag for a rollback. Release operations are limited to the named ECR repository, SSM parameter, and Auto Scaling group by the GitHub IAM role. See [operations](docs/operations.md) for the CLI rollback path.
+The workflow's **Run workflow** button accepts an existing image tag for a rollback. Release operations are limited to the named ECR repository, SSM parameter, and Auto Scaling group by the GitHub IAM role. This repository uses GitHub's immutable OIDC subject format (`owner@ID/repo@ID`), so update `github_owner_id` and `github_repo_id` if you use a different repository. See [operations](docs/operations.md) for the CLI rollback path.
 
 ## Tear down
 

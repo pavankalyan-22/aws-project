@@ -46,6 +46,18 @@ variable "github_branch" {
   default = "main"
 }
 
+variable "github_owner_id" {
+  type        = number
+  default     = 142205849
+  description = "Immutable GitHub owner ID used in the OIDC subject for this new repository."
+}
+
+variable "github_repo_id" {
+  type        = number
+  default     = 1507653357
+  description = "Immutable GitHub repository ID used in the OIDC subject for this new repository."
+}
+
 variable "github_oidc_provider_arn" {
   type        = string
   default     = ""
