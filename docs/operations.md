@@ -60,6 +60,17 @@ AWS_REGION=us-east-1 bash scripts/deploy.sh \
   'northstar-ec2-asg' '/northstar-ec2/image-uri'
 ```
 
+On Windows, Git Bash converts arguments beginning with `/` into Windows paths before passing them to the Windows AWS CLI. Run it from PowerShell with `MSYS_NO_PATHCONV=1`:
+
+```powershell
+$env:AWS_PROFILE = 'webapp-deployer'
+$env:AWS_REGION = 'us-east-1'
+$env:MSYS_NO_PATHCONV = '1'
+& 'C:\Program Files\Git\bin\bash.exe' scripts/deploy.sh `
+  'ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com/northstar-ec2:PREVIOUS_TAG' `
+  'northstar-ec2-asg' '/northstar-ec2/image-uri'
+```
+
 `deploy.sh` records the previous URI and restores the parameter if the new refresh fails. A failed or timed-out refresh still needs inspection; ensure a recovery refresh completes and both targets become healthy. The previous image remains in ECR unless the lifecycle policy expires it.
 
 For a manual emergency rollback when GitHub Actions is unavailable:
