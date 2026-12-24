@@ -1,5 +1,7 @@
 # Containerized Nginx application on private EC2
 
+**Demo status:** The live AWS deployment was tested and destroyed on 2026-12-24. The ALB URL in the evidence file is no longer live. The project ECR repository, budget, and dedicated deployer IAM user were also removed. Configure a current AWS profile before repeating the deployment.
+
 A small web app built in a multi-stage Docker image and served by unprivileged Nginx. Terraform creates an internet-facing Application Load Balancer (ALB) and an Auto Scaling group of two Ubuntu EC2 instances in private subnets. The instances have no public IPs and accept port 8080 only from the ALB security group.
 
 This is a hands-on portfolio project. The sample app, infrastructure, release workflow, monitoring, failure checks, rollback, and cleanup are all included. The demo uses the ALB's HTTP URL because no domain or certificate is available. Add an ACM certificate and domain before describing it as an HTTPS deployment.
